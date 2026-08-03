@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isLiveTennisApiConfigured, liveTennisApi } from './liveTennisApi';
 
 const API_KEY = process.env.NEXT_PUBLIC_TENNIS_API_KEY;
 const BASE_URL = 'https://api.sportradar.com/tennis/trial/v4';
@@ -26,6 +27,24 @@ const handleApiError = (error: any) => {
   }
 };
 
+// Optional secondary source, tried only after the call above has already
+// failed, and only when NEXT_PUBLIC_LIVETENNISAPI_KEY is set. If it is unset —
+// or if it fails too — the original error is surfaced exactly as before.
+const withFallback = async (
+  primaryError: unknown,
+  fallback: () => Promise<unknown>
+) => {
+  if (!isLiveTennisApiConfigured()) {
+    return handleApiError(primaryError);
+  }
+
+  try {
+    return await fallback();
+  } catch {
+    return handleApiError(primaryError);
+  }
+};
+
 export const tennisApi = {
   // Get live matches
   getLiveMatches: async () => {
@@ -34,7 +53,7 @@ export const tennisApi = {
       // The API returns an object with summaries array
       return response.data.summaries || [];
     } catch (error) {
-      handleApiError(error);
+      return withFallback(error, liveTennisApi.getLiveMatches);
     }
   },
 
@@ -44,7 +63,7 @@ export const tennisApi = {
       const response = await api.get('/en/schedules/upcoming/summaries.json');
       return response.data.summaries || [];
     } catch (error) {
-      handleApiError(error);
+      return withFallback(error, liveTennisApi.getUpcomingMatches);
     }
   },
 

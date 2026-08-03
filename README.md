@@ -38,6 +38,19 @@ A web app for tracking live tennis scores, player stats, and Grand Slam tourname
    ```sh
    npm run dev
 
+### Optional: secondary live-score source
+
+Live and upcoming matches can fall back to a second provider when the primary
+one is unavailable (trial quota exhausted, outage). It is off unless you set a
+key, and nothing changes while the key is unset:
+
+```sh
+NEXT_PUBLIC_LIVETENNISAPI_KEY=your_key   # https://livetennisapi.com
+```
+
+The fallback is only reached after the primary request has already failed. If it
+fails too, the primary provider's error is surfaced unchanged.
+
 ## 📝 Future Enhancements
 
 - **📅 Tournament schedules**
